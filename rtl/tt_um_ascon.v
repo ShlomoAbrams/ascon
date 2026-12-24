@@ -106,7 +106,7 @@ module tt_um_ascon (
     reg ct_ready;
     reg finish_reg;
 
-    // Output wires from encryption core
+    // Output wires from Ascon core
     wire [127:0] ct;
     wire [127:0] t;
     wire         finish;
@@ -117,9 +117,9 @@ module tt_um_ascon (
     wire         ready_for_pt;
 
     // ========================================================================
-    // 4. Ascon Encryption Core Instantiation
+    // 4. Ascon Core Instantiation
     // ========================================================================
-    encryption u_encryption (
+    ascon_core u_ascon_core (
         .clk            (clk),
         .reset_n        (rst_n),
         .data_in        (buffer),
@@ -173,7 +173,7 @@ module tt_um_ascon (
                     end
 
                     1'b1: begin
-                        if (byte_addr == 4'h0) begin // 0x10: Write control flags into Ascon encryption core
+                        if (byte_addr == 4'h0) begin // 0x10: Write control flags into Ascon core
                             load        <= ui_in[0];
                             last        <= ui_in[1];
                             data_length <= ui_in[5:2];

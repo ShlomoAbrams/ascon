@@ -1,5 +1,5 @@
-// ascon encryption module:
-module encryption(
+// ascon core module:
+module ascon_core(
     input   wire           clk,             // clock
     input   wire           reset_n,         // reset
     input   wire [127:0]   data_in,         // single 128-bit input bus (Nonce, Key, AD, PT)
