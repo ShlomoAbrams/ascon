@@ -61,6 +61,11 @@ import sys
 import time
 import argparse
 import random
+from pathlib import Path
+
+# Import official NIST SP 800-232 reference implementation from ../cocotb/ascon.py
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "cocotb"))
+from ascon import ascon_encrypt
 
 # Check for Raspberry Pi hardware environment
 try:
@@ -98,13 +103,14 @@ PIN_WDATA = [23, 18, 15, 14, 17, 4, 3, 2]  # wdata[0..7]
 # Mock Hardware Class (For testing without a physical Raspberry Pi)
 # ==============================================================================
 class MockAscon:
-    """Simulates the Ascon hardware accelerator in software when running without GPIOs."""
+    """Simulates the Ascon hardware accelerator in software using ascon.py (NIST SP 800-232)."""
     def __init__(self):
         self.buffer = bytearray(16)
-        self.key = bytearray(16)
-        self.nonce = bytearray(16)
-        self.tag = bytes.fromhex("09bc056f68406a5a3ef6518eb967e09c")
-        self.ct_mock = bytes.fromhex("91f5f635690000000000000000000000")
+        self.key = b"\x00" * 16
+        self.nonce = b"\x00" * 16
+        self.ad = bytearray()
+        self.pt = bytearray()
+        self.tag = b"\x00" * 16
         self.fsm_state = "I_NONCE"
 
     def write(self, addr, data, bank):
@@ -112,18 +118,43 @@ class MockAscon:
             self.buffer[addr & 0xF] = data & 0xFF
         else:
             load = data & 0x01
-            if load:
+            last = (data >> 1) & 0x01
+            data_len = (data >> 2) & 0x0F
+            ad_empty = (data >> 6) & 0x01
+
+            if self.fsm_state == "AD_LOAD" and ad_empty:
+                self.ad = bytearray()
+                self.fsm_state = "PT_LOAD"
+            elif load:
                 if self.fsm_state in ("I_NONCE", "FINISH"):
                     self.nonce = bytes(self.buffer)
+                    self.ad = bytearray()
+                    self.pt = bytearray()
                     self.fsm_state = "I_KEY"
                 elif self.fsm_state == "I_KEY":
                     self.key = bytes(self.buffer)
                     self.fsm_state = "AD_LOAD"
                 elif self.fsm_state == "AD_LOAD":
-                    self.fsm_state = "PT_LOAD"
+                    blk_len = data_len if last else 16
+                    self.ad.extend(self.buffer[:blk_len])
+                    if last:
+                        self.fsm_state = "PT_LOAD"
                 elif self.fsm_state == "PT_LOAD":
-                    self.buffer = bytearray(self.ct_mock)
-                    self.fsm_state = "FINISH"
+                    blk_len = data_len if last else 16
+                    prev_len = len(self.pt)
+                    self.pt.extend(self.buffer[:blk_len])
+                    result = ascon_encrypt(
+                        key=self.key,
+                        nonce=self.nonce,
+                        associateddata=bytes(self.ad),
+                        plaintext=bytes(self.pt),
+                        variant="Ascon-AEAD128",
+                    )
+                    ct_block = result[prev_len : prev_len + blk_len]
+                    self.buffer = bytearray(ct_block.ljust(16, b"\x00"))
+                    if last:
+                        self.tag = result[len(self.pt) :]
+                        self.fsm_state = "FINISH"
 
     def read(self, addr, bank, read_tag):
         if read_tag:
@@ -240,12 +271,12 @@ class AsconTester:
         raise TimeoutError(f"Timeout waiting for status mask 0x{mask:02X}")
 
     def write_buffer(self, block_16b):
-        """Writes 16 bytes into shared buffer (0x00=MSB to 0x0F=LSB)."""
+        """Writes 16 bytes into shared buffer (0x00=LSB to 0x0F=MSB)."""
         for i in range(16):
             self.write_byte(addr=i, data=block_16b[i], bank=0)
 
     def read_buffer(self):
-        """Reads 16 bytes from shared buffer (0x00=MSB to 0x0F=LSB)."""
+        """Reads 16 bytes from shared buffer (0x00=LSB to 0x0F=MSB)."""
         return bytes([self.read_byte(addr=i, bank=0, read_tag=0) for i in range(16)])
 
     def read_tag(self):
@@ -323,10 +354,18 @@ def run_basic_tests(tester):
     # --------------------------------------------------------------------------
     # TEST 5: Encrypt Plaintext & Verify Ciphertext + Authentication Tag
     # --------------------------------------------------------------------------
-    print("\n[TEST 5] Encrypt 5B Plaintext & Verify NIST SP 800-232 Golden Vectors")
-    pt = bytes.fromhex("b0b1b2b3b40000000000000000000000")
-    expected_ct  = bytes.fromhex("91f5f63569")
-    expected_tag = bytes.fromhex("09bc056f68406a5a3ef6518eb967e09c")
+    print("\n[TEST 5] Encrypt 5B Plaintext & Verify NIST SP 800-232 Golden Vectors (via ascon.py)")
+    pt_bytes = bytes.fromhex("b0b1b2b3b4")
+    pt = pt_bytes.ljust(16, b"\x00")
+    ref_out = ascon_encrypt(
+        key=key,
+        nonce=nonce,
+        associateddata=ad[:8],
+        plaintext=pt_bytes,
+        variant="Ascon-AEAD128",
+    )
+    expected_ct  = ref_out[:len(pt_bytes)]
+    expected_tag = ref_out[len(pt_bytes):]
 
     print(f"  -> Writing 5B Plaintext: {pt[:5].hex()}")
     tester.write_buffer(pt)
@@ -365,17 +404,34 @@ def run_uvm_suite(tester, num_transactions=5):
             "name": "Packet 1 (8B AD, 5B PT)",
             "key": bytes.fromhex("000102030405060708090a0b0c0d0e0f"),
             "nonce": bytes.fromhex("000102030405060708090a0b0c0d0e0f"),
-            "ad": bytes.fromhex("a0a1a2a3a4a5a6a70000000000000000"),
-            "ad_len": 8, "skip_ad": False,
-            "pt": bytes.fromhex("b0b1b2b3b40000000000000000000000"),
-            "pt_len": 5,
-            "exp_ct": bytes.fromhex("91f5f63569"),
-            "exp_tag": bytes.fromhex("09bc056f68406a5a3ef6518eb967e09c"),
+            "ad": bytes.fromhex("a0a1a2a3a4a5a6a7"),
+            "skip_ad": False,
+            "pt": bytes.fromhex("b0b1b2b3b4"),
+        },
+        {
+            "name": "Packet 2 (Empty AD, 8B PT)",
+            "key": bytes.fromhex("202122232425262728292a2b2c2d2e2f"),
+            "nonce": bytes.fromhex("303132333435363738393a3b3c3d3e3f"),
+            "ad": b"",
+            "skip_ad": True,
+            "pt": bytes.fromhex("c0c1c2c3c4c5c6c7"),
         },
     ]
 
     for pkt_idx, pkt in enumerate(golden_packets):
         print(f"  -> Encrypting {pkt['name']}...")
+        ad_bytes = b"" if pkt["skip_ad"] else pkt["ad"]
+        pt_bytes = pkt["pt"]
+        ref_out = ascon_encrypt(
+            key=pkt["key"],
+            nonce=pkt["nonce"],
+            associateddata=ad_bytes,
+            plaintext=pt_bytes,
+            variant="Ascon-AEAD128",
+        )
+        exp_ct = ref_out[:len(pt_bytes)]
+        exp_tag = ref_out[len(pt_bytes):]
+
         tester.wait_status_bit(0x01)
         tester.write_buffer(pkt["nonce"])
         tester.write_byte(addr=0, data=0x01, bank=1)
@@ -388,22 +444,22 @@ def run_uvm_suite(tester, num_transactions=5):
         if pkt["skip_ad"]:
             tester.write_byte(addr=0, data=0x40, bank=1)  # ad_empty = 1
         else:
-            tester.write_buffer(pkt["ad"])
-            ctrl = ((pkt["ad_len"] & 0xF) << 2) | 0x03
+            tester.write_buffer(ad_bytes.ljust(16, b"\x00"))
+            ctrl = ((len(ad_bytes) & 0xF) << 2) | 0x03
             tester.write_byte(addr=0, data=ctrl, bank=1)
 
         tester.wait_status_bit(0x08)
-        tester.write_buffer(pkt["pt"])
-        ctrl = ((pkt["pt_len"] & 0xF) << 2) | 0x03
+        tester.write_buffer(pt_bytes.ljust(16, b"\x00"))
+        ctrl = ((len(pt_bytes) & 0xF) << 2) | 0x03
         tester.write_byte(addr=0, data=ctrl, bank=1)
 
         tester.wait_status_bit(0x10)
-        ct = tester.read_buffer()[:pkt["pt_len"]]
+        ct = tester.read_buffer()[:len(pt_bytes)]
         tester.wait_status_bit(0x20)
         tag = tester.read_tag()
 
-        assert ct == pkt["exp_ct"], f"FAIL: CT mismatch on {pkt['name']}"
-        assert tag == pkt["exp_tag"], f"FAIL: Tag mismatch on {pkt['name']}"
+        assert ct == exp_ct, f"FAIL: CT mismatch on {pkt['name']} (exp={exp_ct.hex()}, got={ct.hex()})"
+        assert tag == exp_tag, f"FAIL: Tag mismatch on {pkt['name']} (exp={exp_tag.hex()}, got={tag.hex()})"
         print(f"     [PASS] CT={ct.hex()} Tag={tag.hex()}")
 
     print("  [PASS] Phase 1: Completed packet encryptions with 100% data fidelity.")

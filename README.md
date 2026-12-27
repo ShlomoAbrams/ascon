@@ -194,7 +194,7 @@ print("Tag:       ", tag.hex())
 
 ## 8. Detailed Hardware Implementation & Register Map (`tt_um_ascon`)
 
-This section documents the exact pinout, register mapping, and step-by-step loading protocol implemented in [`code/rtl/tt_um_ascon.v`](code/rtl/tt_um_ascon.v) and [`code/rtl/ascon_encryption.v`](code/rtl/ascon_encryption.v).
+This section documents the exact pinout, register mapping, and step-by-step loading protocol implemented in [`rtl/tt_um_ascon.v`](rtl/tt_um_ascon.v) and [`rtl/ascon_core.v`](rtl/ascon_core.v).
 
 ### 8.1 Pinout Mapping (3-PMOD / Tiny Tapeout Socket)
 
@@ -329,7 +329,7 @@ To encrypt a message, the host follows this strict sequential order:
 The design is fully verified against the NIST SP 800-232 test vector in ModelSim:
 
 ```bash
-vlog code/rtl/ascon_round.v code/rtl/ascon_encryption.v code/rtl/tt_um_ascon.v code/tb/tb_tt_um_ascon.v
+vlog rtl/ascon_round.v rtl/ascon_core.v rtl/tt_um_ascon.v tb/tb_tt_um_ascon.v
 vsim -c -do "run -all; quit" tb_tt_um_ascon
 ```
 
@@ -350,6 +350,43 @@ On the **SkyWater 130nm (`sky130_fd_sc_hd`)** open-source PDK, our parallel roun
   * **Initial Pass (`4x2` tiles, `PL_TARGET_DENSITY_PCT = 50%`)**: Achieved a clean, zero-DRC build at `48.26%` utilization (`442.6 mm` total wire length).
   * **Area Shrink (`3x2` tiles, `PL_TARGET_DENSITY_PCT = 70%`)**: Packing the cells at 70% density in a `3x2` footprint caused the router to stall on a single stubborn `met1` spacing violation.
   * **Final Optimal Fit (`3x2` tiles, `PL_TARGET_DENSITY_PCT = 60%`)**: Relaxing the target placement density to **60%** allowed the global placer to spread out local pin clusters just enough for the router to converge cleanly with **0 DRC violations**, **`65.01%` final utilization**, and a **15.4% reduction in total wire length (`374.4 mm`)** compared to the `4x2` layout.
+
+### 9.3 Post-Route Silicon Signoff & Physical Metrics (`tt_um_ascon` on `sky130A`)
+
+The full 76-step hardening pipeline completed cleanly for the Ascon-128 core on SkyWater 130nm within the target **$3\times 2$ Tiny Tapeout tile budget**:
+
+![Ascon-128 SkyWater 130nm 3x2 Tile Layout Render](docs/ascon_sky130_3x2_layout_render.jpg)
+*Figure 9.1: Physical silicon layout render of `tt_um_ascon` ($3\times 2$ tiles, $\approx 500 \times 216\ \mu\text{m}$) in SkyWater 130nm showing complete detailed routing across 4 metal layers.*
+
+#### A. Foundry Manufacturability & Verification Signoff
+
+![Ascon-128 SkyWater 130nm Manufacturability Signoff](docs/ascon_sky130_manufacturability_signoff.png)
+*Figure 9.2: Step 72 signoff report (`manufacturability.rpt`) verifying 100% clean physical pass.*
+
+* **Antenna Passed [✔]**: 187 antenna diode protection cells placed to eliminate gate-oxide plasma breakdown during chemical etching.
+* **LVS Passed [✔]**: 100% net-by-net and device-by-device match between the extracted physical SPICE layout and the synthesized Verilog logic (Netgen).
+* **DRC Passed [✔]**: Exactly 0 physical silicon design rule violations (Magic VLSI).
+
+#### B. Full Standard Cell & Power Metrics Breakdown
+
+![Ascon-128 SkyWater 130nm Metrics Breakdown](docs/ascon_sky130_metrics_breakdown.jpg)
+*Figure 9.3: Physical extraction metrics from `runs/wokwi/final/metrics.json`.*
+
+| Silicon Metric | Extracted Value | Architectural Explanation |
+| :--- | :---: | :--- |
+| **Total Physical Instances** | **`17,735` cells** | Includes both active logic and foundry density-fill cells. |
+| **Active Standard Cells** | **`8,200` cells** | Active digital gates implementing the Ascon-128 AEAD core. |
+| **Active Standard Cell Area** | **$80,569.8\ \mu\text{m}^2$** | Silicon area occupied by functional logic gates. |
+| **Total Die Footprint Area** | **$110,874.0\ \mu\text{m}^2$** | Total $3\times 2$ tile area ($\approx 500 \times 216\ \mu\text{m}$). |
+| **Placement Density / Utilization** | **`65.01%`** | Optimal routing density; remaining space filled with decaps/fillers. |
+| **Sequential Storage Cells (DFFs)** | **`601` cells** | 320-bit state, 128-bit key/buffer, round counter, and FSM registers ($15,791.4\ \mu\text{m}^2$). |
+| **Combinational Logic Cells** | **`4,261` cells** | 64 parallel 5-bit S-boxes, diffusion XOR trees, and bus multiplexers ($48,839.3\ \mu\text{m}^2$). |
+| **Timing Repair & Hold Buffers** | **`1,713` cells** | 1,376 timing repair buffers + 337 hold delay buffers ensuring zero race conditions. |
+| **Clock Tree Buffers (CTS)** | **`96` cells** | 87 clock buffers + 9 clock inverters driving balanced low-skew clock trunks. |
+| **Fill & Decap Density Cells** | **`9,535` cells** | 9,535 filler and decoupling capacitor cells ($30,304.1\ \mu\text{m}^2$) stabilizing the power grid. |
+| **Total Power at 50 MHz** | **`3.47 mW`** (`0.003466 W`) | **Ultra-low power!** Ideal for energy-harvested and battery-powered IoT security nodes. |
+| **Setup Timing Margin** | **`0 violations`** | Closes timing cleanly at the full 50 MHz target clock across all PVT corners. |
+
 
 ---
 
@@ -516,6 +553,154 @@ pi@US-rpi3b:~/Desktop/ascon $ python3 rpi_test.py --mode all --delay 0.05
 2. **Synchronous Core State Machine:** Successfully transitioned across all AEAD operating modes (`I_NONCE` $\rightarrow$ `I_KEY` $\rightarrow$ `I_PERMUTATE` $\rightarrow$ `AD_LOAD` $\rightarrow$ `PT_LOAD` $\rightarrow$ `F_PERMUTATE`), validating the double-flop write strobe synchronizer.
 3. **NIST SP 800-232 Compliance:** Confirmed exact cryptographic match for ciphertext (`91f5f63569`) and 128-bit authentication tag (`09bc056f68406a5a3ef6518eb967e09c`).
 4. **Multi-Packet Continuous Operation:** Phase 1 confirmed that back-to-back encryptions stream seamlessly through the core without requiring manual hardware reset assertion.
+
+---
+
+## 12. Linux EDA Tools & Layout Verification Guide
+
+This section documents the local Linux environment and commands used to inspect the hardened silicon layouts, verify physical standard cells, and troubleshoot OpenLane / Tiny Tapeout signoff tools inside the Ubuntu virtual machine.
+
+### 12.1 Interactive GDSII Layout Inspection with KLayout
+
+**KLayout** is the industry-standard GDSII/OASIS layout viewer used to inspect the physical masks, cell placements, power straps, and routing channels before submission to the semiconductor foundry.
+
+![KLayout Physical Silicon Layout Inspection](docs/klayout_gds_inspection.jpg)
+*Figure: Physical silicon layout of `tt_um_shlomo_fifo.gds` viewed in KLayout 0.26.2, displaying SkyWater 130nm standard cell rows (`sky130_fd_sc_hd__decap_3`), diffusion regions (green), polysilicon gates, and metal routing layers (layers 64–71).*
+
+#### Quick-Start Launch Commands
+
+Open your terminal inside the project directory (e.g., `~/tt-fifo-sky` or `~/tt-ascon-sky`) and run:
+
+```bash
+# 1. Navigate to the project root
+cd ~/tt-fifo-sky
+
+# 2. Launch KLayout in the background
+/usr/bin/klayout runs/wokwi/final/gds/tt_um_shlomo_fifo.gds &
+```
+
+> **Note on Command Lookup:**
+> If bash reports `Command 'klayout' not found`, it is usually because the shell's command hash table has not refreshed. Run `hash -r` once, or call the system binary directly at `/usr/bin/klayout`.
+
+#### Optional: Launching with Official Sky130 Foundry Colors & Layer Names
+
+To replace generic layer numbers (`67/20`, `68/20`) with official PDK layer names (`met1.drawing`, `poly.drawing`, `diff.drawing`), pass the technology layer properties file (`.lyp`):
+
+```bash
+/usr/bin/klayout -l /home/ubuntu/.ciel/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.tech/klayout/tech/sky130A.lyp runs/wokwi/final/gds/tt_um_shlomo_fifo.gds &
+```
+
+#### Essential KLayout Keyboard Shortcuts & Inspection Tips
+
+* **Unfold Full Cell Hierarchy:** By default, KLayout may display only the top-level bounding boundary. Press **`*`** (asterisk on keyboard) or choose **Display → Full Hierarchy** to reveal all internal logic gates and transistors.
+* **Fit to Window (Zoom All):** Press **`F2`**.
+* **Zoom to Selection Box:** Drag a selection rectangle with the mouse and release.
+* **Toggle Layer Visibility:** In the **Layers** panel on the right, double-click any layer (or uncheck its box) to hide/isolate specific routing metals (e.g., isolating `met4` to inspect the power grid).
+* **Ruler / Measurement Tool:** Press **`R`** (or click the Ruler icon) to measure pitch, cell height, or wire spacing in microns ($\mu\text{m}$).
+
+---
+
+### 12.2 Linux EDA Tool Roles: KLayout vs. Magic VLSI
+
+| Tool | Primary Purpose in Tiny Tapeout Flow | How It Is Executed |
+| :--- | :--- | :--- |
+| **KLayout** (`/usr/bin/klayout`) | **Interactive Visual Inspection:** Layout viewing, standard cell density checks, wire length measurement, and high-resolution figure export for documentation and IEEE publications. | Interactive GUI on Ubuntu desktop. |
+| **Magic VLSI** (`magic`) | **Automated Electrical Signoff:** Real-time DRC checks and layout parasitic extraction (`ext2spice`) for LVS (Layout vs. Schematic) comparison with Netgen. | Automated headless batch mode inside the OpenLane / LibreLane Docker container. |
+
+> **Key Rule of Thumb:** In modern digital ASIC design, designers do not manually edit polygons in Magic. OpenLane executes Magic in the background during synthesis and routing. Human inspection is performed cleanly in **KLayout**.
+
+---
+
+### 12.3 Navigating LibreLane / OpenLane 2 Run Steps & Signoff Reports
+
+Modern LibreLane (OpenLane 2) runs an automated **76-step physical design pipeline** in `runs/wokwi/`. Instead of grouping all reports into a generic folder, each step preserves its own logs and checkers:
+
+```
+runs/wokwi/
+├── 06-yosys-synthesis/                 # Initial gate mapping & cell count breakdown
+├── 35-openroad-cts/                    # Clock Tree Synthesis & buffer insertion
+├── 44-openroad-detailedrouting/        # TritonRoute detailed metal routing
+├── 55-openroad-stapostpnr/             # Post-Route Static Timing Analysis (real silicon delays)
+├── 56-openroad-irdropreport/           # Power grid IR-drop and voltage droop analysis
+├── 62-magic-drc/ & 63-checker-magicdrc/ # Magic Design Rule Checking (DRC)
+├── 66-netgen-lvs/ & 67-checker-lvs/     # Netgen Layout vs. Schematic (LVS) match
+├── 68-checker-setupviolations/         # Setup timing closure check (0 violations required)
+├── 69-checker-holdviolations/          # Hold timing closure check (0 violations required)
+├── 72-misc-reportmanufacturability/    # Golden signoff summary (manufacturability.rpt)
+└── final/                              # Consolidated tapeout delivery package
+```
+
+#### The Golden Signoff Check (`manufacturability.rpt`)
+To verify that a chip has passed all physical foundry requirements, check step 72:
+```bash
+cat runs/wokwi/72-misc-reportmanufacturability/manufacturability.rpt
+```
+**Required Foundry Signoff:**
+* `* Antenna Passed [✔]`: No plasma gate-oxide damage during etching.
+* `* LVS Passed     [✔]`: Physical layout matches Verilog logic 1:1.
+* `* DRC Passed     [✔]`: Zero geometric silicon design-rule violations.
+
+---
+
+### 12.4 Understanding Tapeout Artifacts in `runs/wokwi/final/`
+
+The `final/` folder contains every deliverable asset generated during hardening:
+
+| Directory / File | Description & Purpose |
+| :--- | :--- |
+| **`final/gds/`** | **The Production Tapeout GDSII Stream (`.gds`)**: The binary layout file delivered to SkyWater / Efabless for mask fabrication. |
+| **`final/nl/`** | **Structural Gate-Level Netlist (`.nl.v`)**: The Verilog netlist instantiated with actual standard cells (`nand2`, `nor2`, `buf`, `dfxtp`), used for Gate-Level Simulation (`make GATES=yes`). |
+| **`final/pnl/`** | **Powered Netlist (`.pnl.v`)**: The gate-level netlist with explicit physical power (`VPWR`) and ground (`VGND`) rail pins connected. |
+| **`final/spice/`** | **SPICE Transistor Netlist (`.spice`)**: Transistor-level subcircuits extracted from layout for analog simulation and Netgen LVS. |
+| **`final/render/`** | **Layout PNG Renders**: High-resolution 2D image renders of the routed metal layers. Open with `eog runs/wokwi/final/render/*.png &`. |
+| **`final/sdf/`** | **Standard Delay Format (`.sdf`)**: Interconnect and gate propagation timing delays used to back-annotate digital simulations. |
+| **`final/spef/`** | **Standard Parasitic Exchange Format (`.spef`)**: Extracted wire resistances ($R$) and capacitances ($C$) for signoff STA. |
+| **`final/metrics.json`** | **Complete Design Metrics**: Machine-readable statistics detailing cell counts, area, power, and slack across all PVT corners. |
+
+---
+
+### 12.5 Interpreting OpenLane Signoff Metrics (Area, Power & Timing)
+
+#### Why `design__instance__area` Fills 100% of the Tile
+In `metrics.json`, `design__instance__area: 16493.3` $\mu\text{m}^2$ corresponds to **100% of a single $1\times 1$ tile** ($\approx 167 \times 108\ \mu\text{m}$ footprint):
+* Even if your core logic occupies only a portion of the rows, foundry design rules forbid empty silicon gaps between standard cells.
+* OpenLane automatically fills all remaining row space with **Decoupling Capacitors (`sky130_fd_sc_hd__decap_3`)** to filter power noise and **Fill Cells (`fill_1`, `fill_2`)** to maintain continuous power rails.
+* Therefore, the total instance count includes both active logic gates and all physical fill/decap cells.
+
+#### Multi-Corner Static Timing Analysis (PVT)
+Timing is evaluated across 9 process, voltage, and temperature (PVT) corners:
+* **Worst Cold Corner (`max_ff_n40C_1v95`):** Fast silicon at $-40^\circ\text{C}$ (highest risk for **hold violations**).
+* **Worst Hot Corner (`max_ss_100C_1v60`):** Slow silicon at $+100^\circ\text{C}$ (highest risk for **setup violations**).
+* **Signoff Condition:** `timing__setup_vio_count == 0` and `timing__hold_vio_count == 0` across all corners.
+
+#### What a "Fanout Violation" Means
+* **Fanout** is the number of gate inputs driven by a single output pin.
+* High-fanout nets (such as global reset `rst_n` or wide write strobes) drive multiple flip-flop load capacitances.
+* If a report notes a few fanout or slew violations on non-clock nets, **it is non-fatal as long as `timing__setup_vio_count == 0`** (confirming that signals still arrive with positive margin before the active clock edge).
+
+---
+
+### 12.6 Troubleshooting Ubuntu VM Networking & Clipboard
+
+If the VMware Ubuntu VM loses its internet connection or host clipboard integration:
+
+1. **Restore Internet Connection in Ubuntu:**
+   ```bash
+   sudo dhclient
+   ping -c 2 8.8.8.8
+   ```
+2. **Fix DNS Name Resolution (`Temporary failure resolving...`):**
+   ```bash
+   echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+   ```
+3. **Restore Copy/Paste Clipboard Sharing Between Windows and VM:**
+   ```bash
+   sudo apt install -y open-vm-tools open-vm-tools-desktop
+   systemctl --user restart open-vm-tools
+   ```
+   *(Ensure **VM → Settings → Options → Guest Isolation → Enable copy and paste** is checked in VMware Workstation).*
+
+
 
 
 

@@ -34,7 +34,7 @@ vmap work work
 # 2. Compile RTL and Testbench files
 echo ">>> Compiling RTL and Testbench..."
 vlog -work work "$RTL_DIR/ascon_round.v"
-vlog -work work "$RTL_DIR/ascon_encryption.v"
+vlog -work work "$RTL_DIR/ascon_core.v"
 vlog -work work "$RTL_DIR/tt_um_ascon.v"
 vlog -work work "$TB_DIR/tb_tt_um_ascon.v"
 
@@ -85,27 +85,27 @@ if {![batch_mode]} {
     add wave -noupdate -color Lime        -radix binary       /tb_tt_um_ascon/dut/finish_reg
 
     # Group 3: Ascon Core FSM & Handshake Signals
-    add wave -noupdate -divider "3. Ascon Encryption Core (u_encryption)"
-    add wave -noupdate -color Purple      -radix unsigned     /tb_tt_um_ascon/dut/u_encryption/fsm
-    add wave -noupdate -color Orange      -radix unsigned     /tb_tt_um_ascon/dut/u_encryption/i
-    add wave -noupdate -color Orange      -radix hexadecimal  /tb_tt_um_ascon/dut/u_encryption/round_c
-    add wave -noupdate -color Yellow      -radix binary       /tb_tt_um_ascon/dut/u_encryption/load
-    add wave -noupdate -color Coral       -radix binary       /tb_tt_um_ascon/dut/u_encryption/last
-    add wave -noupdate -color Coral       -radix unsigned     /tb_tt_um_ascon/dut/u_encryption/data_length
-    add wave -noupdate -color Coral       -radix binary       /tb_tt_um_ascon/dut/u_encryption/ad_empty
-    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_encryption/ready_for_nonce
-    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_encryption/ready_for_key
-    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_encryption/ready_for_ad
-    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_encryption/ready_for_pt
-    add wave -noupdate -color Lime        -radix binary       /tb_tt_um_ascon/dut/u_encryption/ct_valid
-    add wave -noupdate -color Lime        -radix binary       /tb_tt_um_ascon/dut/u_encryption/finish
+    add wave -noupdate -divider "3. Ascon Core (u_ascon_core)"
+    add wave -noupdate -color Purple      -radix unsigned     /tb_tt_um_ascon/dut/u_ascon_core/fsm
+    add wave -noupdate -color Orange      -radix unsigned     /tb_tt_um_ascon/dut/u_ascon_core/i
+    add wave -noupdate -color Orange      -radix hexadecimal  /tb_tt_um_ascon/dut/u_ascon_core/round_c
+    add wave -noupdate -color Yellow      -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/load
+    add wave -noupdate -color Coral       -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/last
+    add wave -noupdate -color Coral       -radix unsigned     /tb_tt_um_ascon/dut/u_ascon_core/data_length
+    add wave -noupdate -color Coral       -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ad_empty
+    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ready_for_nonce
+    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ready_for_key
+    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ready_for_ad
+    add wave -noupdate -color "Sky Blue"  -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ready_for_pt
+    add wave -noupdate -color Lime        -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/ct_valid
+    add wave -noupdate -color Lime        -radix binary       /tb_tt_um_ascon/dut/u_ascon_core/finish
 
     # Group 4: 320-bit State, Key, Ciphertext, and Tag
     add wave -noupdate -divider "4. Cryptographic State & Outputs"
-    add wave -noupdate -color Gold        -radix hexadecimal  /tb_tt_um_ascon/dut/u_encryption/k
-    add wave -noupdate -color Cyan        -radix hexadecimal  /tb_tt_um_ascon/dut/u_encryption/state
-    add wave -noupdate -color Green       -radix hexadecimal  /tb_tt_um_ascon/dut/u_encryption/ct
-    add wave -noupdate -color Magenta     -radix hexadecimal  /tb_tt_um_ascon/dut/u_encryption/t
+    add wave -noupdate -color Gold        -radix hexadecimal  /tb_tt_um_ascon/dut/u_ascon_core/k
+    add wave -noupdate -color Cyan        -radix hexadecimal  /tb_tt_um_ascon/dut/u_ascon_core/state
+    add wave -noupdate -color Green       -radix hexadecimal  /tb_tt_um_ascon/dut/u_ascon_core/ct
+    add wave -noupdate -color Magenta     -radix hexadecimal  /tb_tt_um_ascon/dut/u_ascon_core/t
 
     configure wave -namecolwidth 260
     configure wave -valuecolwidth 220
