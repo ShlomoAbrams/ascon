@@ -37,7 +37,7 @@ module ascon_core(
     assign ad_or_pt = (last) ? pad(data_in, data_length) : data_in;
 
     // shared 128-bit XOR for state absorption and ciphertext output
-    assign rate_xored = state[319:192] ^ ad_or_pt;
+    assign rate_xored = state[127:0] ^ ad_or_pt;
 
     // permutation module: runs 12/8 permutations
     ascon_round u_ascon_round(
@@ -79,20 +79,20 @@ module ascon_core(
                 // a. initialization phase //
                 /////////////////////////////
 
-                // 1. Load Nonce into state[127:0] and pre-set IV
+                // 1. Load Nonce into state[319:192] and pre-set IV
                 I_NONCE: begin
                     if (load) begin
-                        state[127:0]   <= data_in;  // Nonce placed at S3, S4
-                        state[319:256] <= IV;       // IV placed at S0
+                        state[319:192]<= data_in;  // Nonce placed at S3, S4
+                        state[63:0] <= IV;       // IV placed at S0
                         fsm            <= I_KEY;    // load key
                     end
                 end
 
-                // 2. Load Key into state[255:128], save in k, and begin 12 rounds
+                // 2. Load Key into state[191:64], save in k, and begin 12 rounds
                 I_KEY: begin
                     if (load) begin
                         k              <= data_in;      // Save key for I_FINISH, F_LOAD, and Tag
-                        state[255:128] <= data_in;      // Key placed at S1, S2
+                        state[191:64] <= data_in;      // Key placed at S1, S2
                         i              <= 4'd0;         // reset counter for permutation *12
                         fsm            <= I_PERMUTATE;  // start permutation *12
                     end
@@ -106,7 +106,7 @@ module ascon_core(
                     end
                 // 4. Add key
                     else begin      // finish permutation xor state with key
-                        state <= state_o ^ {192'b0, k};  // update state after permutation with key
+                        state <= state_o ^ {k, 192'b0};  // update state after permutation with key
                         fsm <= AD_LOAD;
                     end
                 end
@@ -118,14 +118,14 @@ module ascon_core(
                 // 1. add associated data
                 AD_LOAD: begin
                     if (ad_empty) begin
-                        state[0] <= ~state[0]; // invert state's LSB
+                        state[319] <= ~state[319]; // invert state's MSB
                         fsm <= PT_LOAD;        // go to plaintext loading phase
                     end
                     else if (load) begin
                         i              <= 4'd4; // reset round counter to 4 for 8 rounds
                         ad_last        <= last; // Store ad_last so core remembers during permutation
                         fsm            <= AD_PERMUTATE; 
-                        state[319:192] <= rate_xored; // add ad to state
+                        state[127:0] <= rate_xored; // add ad to state
                     end
                 end
 
@@ -137,7 +137,7 @@ module ascon_core(
                     end
                     else begin      // finish permutation
                         if (ad_last) begin
-                            state <= {state_o[319:1],~state_o[0]}; // invert LSB of state
+                            state <= {~state_o[319], state_o[318:0]}; // invert MSB of state
                             fsm <= PT_LOAD;
                         end
                         else begin
@@ -156,9 +156,9 @@ module ascon_core(
                 // 1. add plaintext
                 PT_LOAD: begin
                     if (load) begin
-                        state[319:192] <= rate_xored;
+                        state[127:0] <= rate_xored;
                         if (last) begin // last block: pad pt, add key
-                            state[191:64] <= state[191:64] ^ k; // add key for finalization stage
+                            state[255:128] <= state[255:128] ^ k; // add key for finalization stage
                             i             <= 4'd0;              // reset counter to 0 for finalization stage
                             fsm           <= F_PERMUTATE;       // go to finalization stage
                         end
@@ -195,7 +195,7 @@ module ascon_core(
                     end
                     else begin
                 // 3. Tag ready
-                        state <= state_o ^ {192'b0, k}; // Tag created in state[127:0]
+                        state <= state_o ^ {k, 192'b0}; // Tag created in state[319:192]
                         fsm   <= I_NONCE;
                     end
                 end
@@ -208,7 +208,7 @@ module ascon_core(
     // Output assignments
     assign ct = (last) ? truncate(rate_xored, data_length) : rate_xored;
     assign ct_valid = (fsm == PT_LOAD) && load;
-    assign t = state[127:0];
+    assign t = state[319:192];
     assign finish = (fsm == F_PERMUTATE) && (i == 4'd11);
 
     // Guided Status Flags
@@ -224,12 +224,12 @@ module ascon_core(
         integer j;
         begin
             for (j = 0; j < 16; j = j + 1) begin
-                truncate[127 - 8*j -: 8] = (j[3:0] < length) ? data[127 - 8*j -: 8] : 8'h00;
+                truncate[8*j +: 8] = (j[3:0] < length) ? data[8*j +: 8] : 8'h00;
             end
         end
     endfunction
 
-    // Helper function: pads data by retaining length bytes, inserting 0x80 at boundary, and zeroing the rest
+    // Helper function: pads data by retaining length bytes, inserting 0x01 at boundary, and zeroing the rest
     function [127:0] pad;
         input [127:0] data;
         input [3:0]   length; // 0 to 15 bytes
@@ -237,11 +237,11 @@ module ascon_core(
         begin
             for (j = 0; j < 16; j = j + 1) begin
                 if (j[3:0] < length)
-                    pad[127 - 8*j -: 8] = data[127 - 8*j -: 8];
+                    pad[8*j +: 8] = data[8*j +: 8];
                 else if (j[3:0] == length)
-                    pad[127 - 8*j -: 8] = 8'h80;
+                    pad[8*j +: 8] = 8'h01;
                 else
-                    pad[127 - 8*j -: 8] = 8'h00;
+                    pad[8*j +: 8] = 8'h00;
             end
         end
     endfunction

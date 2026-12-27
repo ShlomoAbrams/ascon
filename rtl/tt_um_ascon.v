@@ -14,8 +14,8 @@
  *     0     |  0   | 0x0 - 0xF | R / W  | 128-bit Shared Buffer (16 Bytes)
  *           |      |           |        |   WRITE: Nonce, Key, AD, PT
  *           |      |           |        |   READ : Ciphertext (CT)
- *           |      |           |        |   Byte 0  (byte_addr=0)  = MSB [127:120]
- *           |      |           |        |   Byte 15 (byte_addr=15) = LSB [7:0]
+ *           |      |           |        |   Byte 0  (byte_addr=0)  = LSB [7:0]
+ *           |      |           |        |   Byte 15 (byte_addr=15) = MSB [127:120]
  * ----------+------+-----------+--------+-------------------------------------
  *     0     |  1   | 0x0       | R / W  | Control & Status Register (0x10)
  *           |      |           |        |
@@ -36,8 +36,8 @@
  *           |      |           |        |   bit[7:6] : 2'b00
  * ----------+------+-----------+--------+-------------------------------------
  *     1     |  X   | 0x0 - 0xF | R-only | 128-bit Authentication Tag (T)
- *           |      |           |        |   Byte 0  (byte_addr=0)  = MSB [127:120]
- *           |      |           |        |   Byte 15 (byte_addr=15) = LSB [7:0]
+ *           |      |           |        |   Byte 0  (byte_addr=0)  = LSB [7:0]
+ *           |      |           |        |   Byte 15 (byte_addr=15) = MSB [127:120]
  * ============================================================================
  */
 
@@ -169,7 +169,7 @@ module tt_um_ascon (
                 case (bank)
                     1'b0: begin
                         // 0x00 - 0x0F: Write individual byte into 128-bit buffer
-                        buffer[127 - byte_addr*8 -: 8] <= ui_in;
+                        buffer[byte_addr*8 +: 8] <= ui_in;
                     end
 
                     1'b1: begin
@@ -199,9 +199,9 @@ module tt_um_ascon (
 
     // ========================================================================
     // 6. Host Read Multiplexer (Combinational Output Stage)
-    // ========================================================================
+    // =====================================================================    ===
     wire [127:0] ct_or_tag      = read_tag ? t : buffer;
-    wire [7:0]   ct_or_tag_byte = ct_or_tag[127 - byte_addr*8 -: 8];
+    wire   [7:0] ct_or_tag_byte = ct_or_tag[byte_addr*8 +: 8];
 
     always @(*) begin
         case ({read_tag, bank})

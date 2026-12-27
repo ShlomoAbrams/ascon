@@ -14,13 +14,12 @@ module ascon_round(
     wire [63:0] s0_next, s1_next, s2_next, s3_next, s4_next; // diffusion outputs       // outputs of linear diffusion layer
 
     // unpack state:
-    
-    assign s0 = state_i[319:256];
-    assign s1 = state_i[255:192];
+    assign s0 = state_i[63:0];
+    assign s1 = state_i[127:64];
     assign s2 = state_i[191:128];
-    assign s3 = state_i[127:64];
-    assign s4 = state_i[63:0];
-    
+    assign s3 = state_i[255:192];
+    assign s4 = state_i[319:256];
+  
     // 1. permutation constant addition layer:   
     assign s2_c = s2 ^ {56'b0,round_c}; // add constant to the state
 
@@ -52,6 +51,5 @@ module ascon_round(
     assign s4_next = y4 ^ {y4[6:0], y4[63:7]}   ^ {y4[40:0], y4[63:41]};    // y4 ^ (y4>>7) ^ (y4>>41)
 
     // update output:
-    assign state_o = {s0_next,s1_next,s2_next,s3_next,s4_next};
-
+    assign state_o = {s4_next, s3_next, s2_next, s1_next, s0_next};
 endmodule
