@@ -21,7 +21,7 @@
 2. **Timeliness of Ascon-128:**
    - Ascon was recently standardized by NIST in **SP 800-232** as the standard for Lightweight Cryptography (AEAD and Hashing), making physical hardware evaluations across ASIC and FPGA technologies highly relevant to IEEE reviewers.
 3. **Strong Project Maturity:**
-   - The RTL (`tt_um_ascon.v`, `ascon_encryption.v`, `ascon_round.v`) and Cocotb verification suite (`test/test.py`) are already complete and verified against NIST golden test vectors.
+   - The RTL (`tt_um_ascon.v`, `ascon_core.v`, `ascon_round.v`) and Cocotb verification suite (`test/test.py`) are already complete and verified against NIST golden test vectors.
    - Physical ASIC layouts have already been generated across two open-source PDKs: **SkyWater 130nm (`sky130A`)** and **GlobalFoundries 180nm (`gf180mcuD`)**.
    - Parallel work on **multiple FPGA families** provides immediate silicon validation and cross-platform synthesis benchmarks without waiting for fabricated ASIC chips to return.
 
@@ -40,7 +40,7 @@ Rather than presenting a basic RTL summary of the Ascon algorithm, an IEEE circu
 
 #### Angle 1: Architectural Trade-offs & Datapath Optimization (Inside the Core)
 - **Single-Cycle Combinational Permutation Engine (`ascon_round.v`):** Evaluates one full 320-bit round per clock cycle using 64 parallel 5-bit bit-sliced S-boxes (`p_S`), constant addition (`p_C`), and 64-bit circular right rotations (`p_L`).
-- **Round Reuse Across AEAD Phases (`ascon_encryption.v`):** Reuses a single combinational `ascon_round` instance for both $p^{12}$ (Initialization and Finalization) and $p^8$ (Associated Data and Plaintext absorption) by dynamically offsetting the 4-bit round counter (`i <= 4'd0` vs. `i <= 4'd4`).
+- **Round Reuse Across AEAD Phases (`ascon_core.v`):** Reuses a single combinational `ascon_round` instance for both $p^{12}$ (Initialization and Finalization) and $p^8$ (Associated Data and Plaintext absorption) by dynamically offsetting the 4-bit round counter (`i <= 4'd0` vs. `i <= 4'd4`).
 - **Shared Rate Datapath & On-the-Fly Framing:** Uses a single shared 128-bit XOR array (`rate_xored`) for AD absorption, PT absorption, and CT output, alongside combinational hardware padding (`0x80` byte insertion via `pad()`) and partial-block ciphertext truncation (`truncate()`).
 
 #### Angle 2: Full-Chip Microarchitecture for Pin-Constrained IoT (`tt_um_ascon.v`)
