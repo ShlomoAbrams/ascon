@@ -12,7 +12,7 @@
  *  read_tag | bank | byte_addr | Access | Description
  * ----------+------+-----------+--------+-------------------------------------
  *     0     |  0   | 0x0 - 0xF | R / W  | 128-bit Shared Buffer (16 Bytes)
- *           |      |           |        |   WRITE: Nonce, Key, AD, PT, CT, Tag (for verify)
+ *           |      |           |        |   WRITE: Nonce, Key, AD, PT, CT
  *           |      |           |        |   READ : Ciphertext (CT) / Plaintext (PT)
  *           |      |           |        |   Byte 0  (byte_addr=0)  = LSB [7:0]
  *           |      |           |        |   Byte 15 (byte_addr=15) = MSB [127:120]
@@ -33,8 +33,7 @@
  *           |      |           |        |   bit[3]   : ready_for_pt_ct
  *           |      |           |        |   bit[4]   : data_out_ready (CT/PT in buffer)
  *           |      |           |        |   bit[5]   : finish_reg (Tag ready!)
- *           |      |           |        |   bit[6]   : tag_valid (finish_reg && t == buffer)
- *           |      |           |        |   bit[7]   : 1'b0
+ *           |      |           |        |   bit[7:6] : 2'b00
  * ----------+------+-----------+--------+-------------------------------------
  *     1     |  X   | 0x0 - 0xF | R-only | 128-bit Authentication Tag (T)
  *           |      |           |        |   Byte 0  (byte_addr=0)  = LSB [7:0]
@@ -205,8 +204,7 @@ module tt_um_ascon (
     // ========================================================================
     // 6. Host Read Multiplexer (Combinational Output Stage)
     // ========================================================================
-    wire         tag_valid        = finish_reg && (t == buffer);
-    wire [127:0] data_out_or_tag      = (read_tag && !decrypt) ? t : buffer;
+    wire [127:0] data_out_or_tag      = read_tag ? t : buffer;
     wire   [7:0] data_out_or_tag_byte = data_out_or_tag[byte_addr*8 +: 8];
 
     always @(*) begin
@@ -219,14 +217,14 @@ module tt_um_ascon (
             2'b01: begin
                 // read_tag = 0, bank = 1 (0x10): Read status register
                 if (byte_addr == 4'h0) begin
-                    rdata = {1'b0, tag_valid, finish_reg, data_out_ready, ready_for_pt_ct, ready_for_ad, ready_for_key, ready_for_nonce};
+                    rdata = {2'b00, finish_reg, data_out_ready, ready_for_pt_ct, ready_for_ad, ready_for_key, ready_for_nonce};
                 end else begin
                     rdata = 8'h00;
                 end
             end
 
             2'b10, 2'b11: begin
-                // read_tag = 1: Read 128-bit Authentication Tag (or buffer in decrypt mode)
+                // read_tag = 1: Read 128-bit Authentication Tag
                 rdata = data_out_or_tag_byte;
             end
 
