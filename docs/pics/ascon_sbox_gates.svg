@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 572" width="1280" height="572">
+<defs>
+  <filter id="shadow" x="-15%" y="-15%" width="135%" height="145%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#0F172A" flood-opacity="0.14"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1E293B"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1280" height="572" fill="#FFFFFF"/>
+<text x="640.0" y="38" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800" fill="#0F172A">Substitution Layer</text>
+<text x="58" y="88" text-anchor="end" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">x<tspan dy="5" font-size="14" font-style="normal">0</tspan></text>
+<text x="1222" y="115" text-anchor="start" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">y<tspan dy="5" font-size="14" font-style="normal">0</tspan></text>
+<text x="58" y="193" text-anchor="end" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">x<tspan dy="5" font-size="14" font-style="normal">1</tspan></text>
+<text x="1222" y="193" text-anchor="start" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">y<tspan dy="5" font-size="14" font-style="normal">1</tspan></text>
+<text x="58" y="298" text-anchor="end" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">x<tspan dy="5" font-size="14" font-style="normal">2</tspan></text>
+<text x="1222" y="298" text-anchor="start" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">y<tspan dy="5" font-size="14" font-style="normal">2</tspan></text>
+<text x="58" y="385" text-anchor="end" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">x<tspan dy="5" font-size="14" font-style="normal">3</tspan></text>
+<text x="1222" y="385" text-anchor="start" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">y<tspan dy="5" font-size="14" font-style="normal">3</tspan></text>
+<text x="58" y="490" text-anchor="end" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">x<tspan dy="5" font-size="14" font-style="normal">4</tspan></text>
+<text x="1222" y="490" text-anchor="start" font-family="Cambria Math, Georgia, serif" font-style="italic" font-size="24" font-weight="700" fill="#0F172A">y<tspan dy="5" font-size="14" font-style="normal">4</tspan></text>
+<path d="M 68.0,81.0 L 181.0,81.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 68.0,186.0 L 800.0,186.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 68.0,291.0 L 181.0,291.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 68.0,378.0 L 800.0,378.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 68.0,483.0 L 181.0,483.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 100.0,483.0 L 100.0,99.0 L 181.0,99.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 100.0,483.0 L 100.0,99.0 L 181.0,99.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100.0" cy="483.0" r="4.0" fill="#1E293B"/>
+<path d="M 128.0,186.0 L 128.0,273.0 L 181.0,273.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 128.0,186.0 L 128.0,273.0 L 181.0,273.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128.0" cy="186.0" r="4.0" fill="#1E293B"/>
+<path d="M 128.0,378.0 L 128.0,465.0 L 181.0,465.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 128.0,378.0 L 128.0,465.0 L 181.0,465.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128.0" cy="378.0" r="4.0" fill="#1E293B"/>
+<path d="M 237.0,90.0 L 800.0,90.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 237.0,282.0 L 800.0,282.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 237.0,474.0 L 800.0,474.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 296.0,90.0 L 296.0,529.0 L 498.0,529.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 296.0,90.0 L 296.0,529.0 L 498.0,529.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="296.0" cy="90.0" r="4.0" fill="#1E293B"/>
+<path d="M 340.0,90.0 L 340.0,127.0 L 385.0,127.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340.0" cy="90.0" r="4.0" fill="#1E293B"/>
+<path d="M 433.0,127.0 L 498.0,127.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 468.0,186.0 L 468.0,145.0 L 498.0,145.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="468.0" cy="186.0" r="4.0" fill="#1E293B"/>
+<path d="M 340.0,186.0 L 340.0,223.0 L 385.0,223.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340.0" cy="186.0" r="4.0" fill="#1E293B"/>
+<path d="M 433.0,223.0 L 498.0,223.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 468.0,282.0 L 468.0,241.0 L 498.0,241.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="468.0" cy="282.0" r="4.0" fill="#1E293B"/>
+<path d="M 340.0,282.0 L 340.0,319.0 L 385.0,319.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340.0" cy="282.0" r="4.0" fill="#1E293B"/>
+<path d="M 433.0,319.0 L 498.0,319.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 468.0,378.0 L 468.0,337.0 L 498.0,337.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="468.0" cy="378.0" r="4.0" fill="#1E293B"/>
+<path d="M 340.0,378.0 L 340.0,415.0 L 385.0,415.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340.0" cy="378.0" r="4.0" fill="#1E293B"/>
+<path d="M 433.0,415.0 L 498.0,415.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 468.0,474.0 L 468.0,433.0 L 498.0,433.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="468.0" cy="474.0" r="4.0" fill="#1E293B"/>
+<path d="M 340.0,474.0 L 340.0,511.0 L 385.0,511.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="340.0" cy="474.0" r="4.0" fill="#1E293B"/>
+<path d="M 433.0,511.0 L 498.0,511.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,232.0 L 658.0,232.0 L 658.0,108.0 L 800.0,108.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,232.0 L 658.0,232.0 L 658.0,108.0 L 800.0,108.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,328.0 L 688.0,328.0 L 688.0,204.0 L 800.0,204.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,328.0 L 688.0,328.0 L 688.0,204.0 L 800.0,204.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,424.0 L 718.0,424.0 L 718.0,300.0 L 800.0,300.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,424.0 L 718.0,424.0 L 718.0,300.0 L 800.0,300.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,520.0 L 748.0,520.0 L 748.0,396.0 L 800.0,396.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,520.0 L 748.0,520.0 L 748.0,396.0 L 800.0,396.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,136.0 L 586.0,136.0 L 586.0,492.0 L 800.0,492.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 548.0,136.0 L 586.0,136.0 L 586.0,492.0 L 800.0,492.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 856.0,99.0 L 1110.0,99.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1166.0,108.0 L 1206.0,108.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 856.0,195.0 L 972.0,195.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1028.0,186.0 L 1206.0,186.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 920.0,99.0 L 920.0,177.0 L 972.0,177.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="920.0" cy="99.0" r="4.0" fill="#1E293B"/>
+<path d="M 856.0,291.0 L 1111.0,291.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1159.0,291.0 L 1206.0,291.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 856.0,387.0 L 972.0,387.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1028.0,378.0 L 1206.0,378.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 920.0,291.0 L 920.0,369.0 L 972.0,369.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="920.0" cy="291.0" r="4.0" fill="#1E293B"/>
+<path d="M 856.0,483.0 L 1206.0,483.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1066.0,483.0 L 1066.0,117.0 L 1110.0,117.0" fill="none" stroke="#FFFFFF" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1066.0,483.0 L 1066.0,117.0 L 1110.0,117.0" fill="none" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1066.0" cy="483.0" r="4.0" fill="#1E293B"/>
+<path d="M 173,71 Q 185,90 173,109" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 180,71 Q 192,90 180,109 L 201,109 Q 223,108 237,90 Q 223,72 201,71 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="206" y="94.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<path d="M 173,263 Q 185,282 173,301" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 180,263 Q 192,282 180,301 L 201,301 Q 223,300 237,282 Q 223,264 201,263 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="206" y="286.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<path d="M 173,455 Q 185,474 173,493" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 180,455 Q 192,474 180,493 L 201,493 Q 223,492 237,474 Q 223,456 201,455 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="206" y="478.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="385,110 385,144 424,127" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="428.5" cy="127" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="399" y="130.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+<path d="M 498,119 L 530,119 A 17,17 0 0 1 530,153 L 498,153 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="519" y="140.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AND</text>
+<path d="M 792,80 Q 804,99 792,118" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 799,80 Q 811,99 799,118 L 820,118 Q 842,117 856,99 Q 842,81 820,80 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="825" y="103.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="385,206 385,240 424,223" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="428.5" cy="223" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="399" y="226.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+<path d="M 498,215 L 530,215 A 17,17 0 0 1 530,249 L 498,249 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="519" y="236.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AND</text>
+<path d="M 792,176 Q 804,195 792,214" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 799,176 Q 811,195 799,214 L 820,214 Q 842,213 856,195 Q 842,177 820,176 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="825" y="199.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="385,302 385,336 424,319" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="428.5" cy="319" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="399" y="322.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+<path d="M 498,311 L 530,311 A 17,17 0 0 1 530,345 L 498,345 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="519" y="332.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AND</text>
+<path d="M 792,272 Q 804,291 792,310" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 799,272 Q 811,291 799,310 L 820,310 Q 842,309 856,291 Q 842,273 820,272 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="825" y="295.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="385,398 385,432 424,415" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="428.5" cy="415" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="399" y="418.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+<path d="M 498,407 L 530,407 A 17,17 0 0 1 530,441 L 498,441 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="519" y="428.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AND</text>
+<path d="M 792,368 Q 804,387 792,406" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 799,368 Q 811,387 799,406 L 820,406 Q 842,405 856,387 Q 842,369 820,368 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="825" y="391.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="385,494 385,528 424,511" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="428.5" cy="511" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="399" y="514.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+<path d="M 498,503 L 530,503 A 17,17 0 0 1 530,537 L 498,537 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="519" y="524.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">AND</text>
+<path d="M 792,464 Q 804,483 792,502" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 799,464 Q 811,483 799,502 L 820,502 Q 842,501 856,483 Q 842,465 820,464 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="825" y="487.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<path d="M 964,167 Q 976,186 964,205" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 971,167 Q 983,186 971,205 L 992,205 Q 1014,204 1028,186 Q 1014,168 992,167 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="997" y="190.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<path d="M 964,359 Q 976,378 964,397" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 971,359 Q 983,378 971,397 L 992,397 Q 1014,396 1028,378 Q 1014,360 992,359 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="997" y="382.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<path d="M 1102,89 Q 1114,108 1102,127" fill="none" stroke="#1E3A8A" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M 1109,89 Q 1121,108 1109,127 L 1130,127 Q 1152,126 1166,108 Q 1152,90 1130,89 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<text x="1135" y="112.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#FFFFFF">XOR</text>
+<polygon points="1111,274 1111,308 1150,291" fill="#16A34A" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round" filter="url(#shadow)"/>
+<circle cx="1154.5" cy="291" r="4.5" fill="#FFFFFF" stroke="#14532D" stroke-width="2.2"/>
+<text x="1125" y="294.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#FFFFFF">NOT</text>
+</svg>

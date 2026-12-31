@@ -700,6 +700,71 @@ If the VMware Ubuntu VM loses its internet connection or host clipboard integrat
    ```
    *(Ensure **VM → Settings → Options → Guest Isolation → Enable copy and paste** is checked in VMware Workstation).*
 
+---
+
+## 13. Unified Encrypt + Decrypt Upgrade & VLSI Routing Insights
+
+### 13.1 Exact Hardware Added for NIST SP 800-232 Decryption
+Adding authenticated decryption to `rtl/` and `rtl2/` requires **zero extra pins** and reuses the entire permutation, `pad()`, `truncate()`, and single 128-bit XOR bank (`rate_xored = state[127:0] ^ rate`). Only four minimal elements are added:
+1. **2 Flip-Flops:**
+   * `reg decrypt` in `tt_um_ascon.v` — latches `ui_in[7]` from control register `0x10` when starting a new packet (`I_NONCE`).
+   * `reg decrypt_mode` in `ascon_core.v` — holds the active mode (`0` = encrypt, `1` = decrypt) throughout the transaction.
+2. **One 128-Bit 2:1 Mux (`last_ct`) in `PT_CT_LOAD`:**
+   * For a full 16-byte ciphertext block (`last == 0`), writes `data_in` directly into `state[127:0]`.
+   * For the final partial ciphertext block (`last == 1`), `last_ct(data_in, rate_xored, data_length)` stitches raw ciphertext bytes (`j < data_length`) with `rate_xored` bytes (`j >= data_length`, which already hold `state[length] ^ 0x01` and untouched `state[length+1..15]`).
+   * Shares the `j < data_length` comparator already synthesized for `pad()` and `truncate()`.
+3. **New 128-Bit Direct Bypass Bus (`data_in → state[127:0]`):**
+   * **Why this new 128-bit bus is needed:** During **encryption**, we absorb plaintext by XORing it with the state (`state[127:0] <= state[127:0] ^ PT = CT`), so **only `rate_xored`** ever enters `state[127:0]`. During **decryption**, however, the internal sponge state must still become `CT` (so finalization computes the exact same tag) — meaning in the ciphertext stage we must feed the **incoming ciphertext `data_in` directly into `state[127:0]`** instead of `rate_xored`.
+   * As a result, all 128 bits of `buffer[127:0]` (`data_in`) now fan out to **two** destinations: into `pad()`/`rate_xored` *and* directly into the `state[127:0]` input mux.
+4. **High-Fanout Mode & Byte-Select Control Nets:**
+   * `decrypt_mode` and the 16 byte-select signals (`j < data_length`) fan out across all 128 bits of `state[127:0]`.
+
+---
+
+### 13.2 Measured Apples-to-Apples ASIC Overhead (Same NIST SP 800-232 Flow)
+
+#### GF180MCU — `tt-ascon-gf` (`rtl/`, `3×2` = 6 tiles, 25 MHz)
+| Metric | **Encrypt-Only (`5ec2ebb`)** | **Encrypt + Decrypt (`3e654bf`)** | Exact Delta |
+| :--- | :---: | :---: | :---: |
+| **Cell Area** | `142,071 µm²` | **`142,989 µm²`** | **`+918 µm²` (`+0.65%`)** |
+| **Utilization** | `47.26%` | **`47.46%`** | `+0.20%` |
+| **Total Wire Length** | `617,491 µm` | **`773,174 µm`** | **`+155,683 µm` (`+25.2%`)** |
+| **Total Vias** | `65,334` | **`74,071`** | **`+8,737` (`+13.4%`)** |
+| **GDS / Precheck / GL Sim** | ✅ PASS | ✅ **PASS** | — |
+
+#### Sky130A — `tt-ascon2-sky` (`rtl2/`, `3×2` = 6 tiles, 50 MHz)
+| Metric | **Encrypt-Only (`af8259c`)** | **Encrypt + Decrypt (`14c4ecd`)** | Exact Delta |
+| :--- | :---: | :---: | :---: |
+| **Cell Area** | `51,892 µm²` | **`54,905 µm²`** | **`+3,013 µm²` (`+5.81%`)** |
+| **Utilization** | `54.80%` | **`58.14%`** | `+3.34%` |
+| **Total Wire Length** | `290,646 µm` | **`338,819 µm`** | **`+48,173 µm` (`+16.6%`)** |
+| **Total Vias** | `46,762` | **`53,626`** | **`+6,864` (`+14.7%`)** |
+| **GDS / Precheck / GL Sim** | ✅ PASS | ✅ **PASS** | — |
+
+#### Exact Cell-Type Breakdown (Why GF180 `rtl/` Grew `+0.65%` While Sky130 `rtl2/` Grew `+5.81%`)
+| Cell Category | **GF180 `rtl/` (Enc → Enc+Dec)** | **Delta** | **Sky130 `rtl2/` (Enc → Enc+Dec)** | **Delta** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Sequential (DFFs)** | `601 → 603` (`44,861 → 45,010 µm²`) | **`+2 FFs`** (`+149 µm²`) | `477 → 479` (`12,533 → 12,586 µm²`) | **`+2 FFs`** (`+53 µm²`) |
+| **Inverters** | `286 → 330` (`2,511 → 2,898 µm²`) | `+44` (`+386 µm²`) | `40 → 52` (`150 → 195 µm²`) | `+12` (`+45 µm²`) |
+| **Multi-Input Comb** | `4,265 → 4,318` (`94,558 → 94,940 µm²`) | **`+53 cells`** (`+382 µm²`) | `3,707 → 3,988` (`39,209 → 42,124 µm²`) | **`+281 cells`** (`+2,915 µm²`) |
+| **Total Instances** | **`5,168 → 5,267`** (`142,071 → 142,989 µm²`) | **`+99 cells (+0.65%)`** | **`4,224 → 4,519`** (`51,892 → 54,905 µm²`) | **`+295 cells (+5.81%)`** |
+
+*Both builds added the **exact same 2 flip-flops** (`decrypt` + `decrypt_mode`). The combinational difference (`+53` vs. `+281` multi-input cells) comes from two factors:*
+1. **Architecture (`rtl/` vs. `rtl2/`):** In `rtl2/`, `state[127:0]` already has an extra mux level (`state_sbox` 16-bit rotate vs. `state_o` linear vs. `rate_xored` vs. `IV`), preventing ABC from folding `last_ct` into existing gates and requiring `+281` multi-input cells (on a smaller base area).
+2. **Clock / Timing Constraint (50 MHz vs. 25 MHz):** At 25 MHz (40 ns) on GF180, ABC optimizes purely for minimum area and absorbs `last_ct` into compound standard cells (`+53` multi-input cells). At 50 MHz (20 ns) on Sky130, ABC also duplicates/upsizes combinational cells to meet the tighter 20 ns clock target.
+
+---
+
+### 13.3 Key Physical-Design Insight: Routing Overhead Dominates Gate Area
+* **Why `+0.65%` cell area caused `+25.2%` more wire length:**
+  * Standard-cell area barely grows because Yosys/ABC folds 2:1 muxes into compound standard cells (`MUX2`/`AOI`/`OAI`) and reuses the `j < data_length` comparator.
+  * **Routing congestion scales with bus width and fanout, not just gate count:** running 128 new parallel bypass wires from `buffer[127:0]` directly into `state[127:0]` across the already busy 320-bit permutation core forces the router to take longer detours and insert extra `Metal1 ↔ Metal2 ↔ Metal3` vias.
+* **Experimental proof — 128-bit hardware `tag_valid` (`t == buffer`) routing explosion:**
+  * When a 128-bit parallel comparator (`wire tag_valid = finish_reg && (t == buffer);`) was briefly added in `tt_um_ascon.v`, GF180 cell area grew by only **`+1.7%`** (`146,080 µm²`, `49.0%` utilization), yet wiring `t` (`state[319:192]`, words `S3/S4`) across the entire die to `buffer[127:0]` exploded detailed routing to **92,488 DRT violations** and timed out after 6 hours on both Sky130 and GF180.
+  * Removing that 128-bit cross-die comparator (having the host read `t` from `0x20–0x2F` and verify in software) immediately restored clean **0-DRC / 0-LVS / 100% precheck PASS** on GF180 (`3×2`) and Sky130 `rtl2` (`3×2`).
+* **Architectural takeaway:** On 5-metal open-source ASIC flows (Sky130 / GF180), **wide parallel buses (128-bit and 320-bit) are the primary physical bottleneck**, not flip-flop or standard-cell area—directly motivating byte-streaming (`8-bit`) and word-folded (`64-bit`) architectures (`rtl3/`) to reach `2×2` Sky130 and `1×2` GF180 footprints.
+
+
 
 
 
