@@ -2,44 +2,44 @@
 module ascon_core(
     input   wire           clk,             // clock
     input   wire           reset_n,         // reset
-    input   wire [127:0]   data_in,         // single 128-bit input bus (Nonce, Key, AD, PT)
+    input   wire [127:0]   data_in,         // single 128-bit input bus (Nonce, Key, AD, PT, CT)
     input   wire           load,            // load input data
     input   wire           last,            // last data block flag
     input   wire [3:0]     data_length,     // partial block length (0..15 bytes)
     input   wire           ad_empty,        // no associated data flag
-    output  wire [127:0]   ct,              // cipher text
+    input   wire           decrypt,         // 0: encrypt, 1: decrypt (latched at I_NONCE)
+    output  wire [127:0]   data_out,        // ciphertext (encrypt) or plaintext (decrypt)
     output  wire [127:0]   t,               // tag
-    output  wire           finish,          // encryption finished
-    output  wire           ct_valid,        // valid ct output
+    output  wire           finish,          // encryption/decryption finished
+    output  wire           data_out_valid,  // valid data_out output
     output  wire           ready_for_nonce, // waiting for Nonce
     output  wire           ready_for_key,   // waiting for Key
     output  wire           ready_for_ad,    // waiting for Associated Data
-    output  wire           ready_for_pt     // waiting for Plaintext
+    output  wire           ready_for_pt_ct  // waiting for Plaintext (encrypt) or Ciphertext (decrypt)
 );
 
     // registers:
     reg [319:0] state;
-    reg [3:0]   i;        // round counter
-    reg [2:0]   sub_step; // 0..3: sbox 16b chunks, 4: linear layer
-    reg         ad_last;  // flag that no more associated data is coming 
+    reg [3:0]   i;            // round counter
+    reg [2:0]   sub_step;     // 0..3: sbox 16b chunks, 4: linear layer
+    reg         ad_last;      // flag that no more associated data is coming
+    reg         decrypt_mode; // 0: encrypt, 1: decrypt
 
     // wires:
     wire [319:0] state_o;    // linear diffusion output state
     wire [319:0] state_sbox; // quarter-width sbox rotate output
     wire [15:0]  y0_16, y1_16, y2_16, y3_16, y4_16;
-    wire [127:0] ad_or_pt;   // ad or pt with padding if last block
-    wire [127:0] rate_xored; // upper 128-bit rate state XORed with ad_or_pt
+    wire [127:0] rate;       // 128-bit rate block (padded if last, else full data_in)
+    wire [127:0] rate_xored; // state[127:0] ^ rate (shared 128-bit XOR bank)
     wire [7:0]   round_c;    // round constants
 
 
     // round constants (only applied during sub_step 0 on lowest 16 bits):
     assign round_c = (sub_step == 3'd0) ? {~i, i} : 8'b0;
     
-    // pad ad or pt if last block
-    assign ad_or_pt = (last) ? pad(data_in, data_length) : data_in;
-
-    // shared 128-bit XOR for state absorption and ciphertext output
-    assign rate_xored = state[127:0] ^ ad_or_pt;
+    // pad AD/PT/CT if last block, then XOR once with 128-bit rate
+    assign rate       = (last) ? pad(data_in, data_length) : data_in;
+    assign rate_xored = state[127:0] ^ rate;
 
     // 16-bit quarter-width constant addition + S-box layer
     ascon_sbox16 u_ascon_sbox16(
@@ -79,25 +79,26 @@ module ascon_core(
     localparam I_KEY        = 4'h1; // 2. Load Key
     localparam I_PERMUTATE  = 4'h2; // 3. 12 rounds permutation + add key
     localparam AD_LOAD      = 4'h3; // 4. Load Associated Data
-    localparam AD_PERMUTATE = 4'h4; // 5. 8 rounds AD permutation + invert state's LSB
-    localparam PT_LOAD      = 4'h5; // 6. Load Plaintext
-    localparam PT_PERMUTATE = 4'h6; // 7. 8 rounds PT permutation
-    localparam F_KEY        = 4'h7; // 8. Load Key for finalization
-    localparam F_PERMUTATE  = 4'h8; // 9. 12 rounds final permutation + output tag
+    localparam AD_PERMUTATE    = 4'h4; // 5. 8 rounds AD permutation + invert state's MSB
+    localparam PT_CT_LOAD      = 4'h5; // 6. Load Plaintext / Ciphertext
+    localparam PT_CT_PERMUTATE = 4'h6; // 7. 8 rounds PT/CT permutation
+    localparam F_KEY           = 4'h7; // 8. Load Key for finalization
+    localparam F_PERMUTATE     = 4'h8; // 9. 12 rounds final permutation + output tag
 
     reg [3:0] fsm;
 
-    /////////////////////
-    // encryption core //
-    /////////////////////
+    //////////////////////////////////
+    // encryption / decryption core //
+    //////////////////////////////////
 
     always @(posedge clk or negedge reset_n) begin 
         if (!reset_n) begin
-            state    <= 320'b0;
-            ad_last  <= 1'b0;
-            i        <= 4'b0;
-            sub_step <= 3'd0;
-            fsm      <= I_NONCE;         
+            state        <= 320'b0;
+            ad_last      <= 1'b0;
+            decrypt_mode <= 1'b0;
+            i            <= 4'b0;
+            sub_step     <= 3'd0;
+            fsm          <= I_NONCE;         
         end
         else begin
             case (fsm)
@@ -110,6 +111,7 @@ module ascon_core(
                     if (load) begin
                         state[319:192] <= data_in;  // Nonce placed at S3, S4
                         state[63:0]    <= IV;       // IV placed at S0
+                        decrypt_mode   <= decrypt;  // Latch mode (0: encrypt, 1: decrypt)
                         fsm            <= I_KEY;    // load key
                     end
                 end
@@ -150,7 +152,7 @@ module ascon_core(
                 AD_LOAD: begin
                     if (ad_empty) begin
                         state[319] <= ~state[319]; // invert state's MSB (NIST SP 800-232 domain separation)
-                        fsm <= PT_LOAD;            // go to plaintext loading phase
+                        fsm <= PT_CT_LOAD;         // go to plaintext/ciphertext loading phase
                     end
                     else if (load) begin
                         i              <= 4'd4; // reset round counter to 4 for 8 rounds
@@ -173,7 +175,7 @@ module ascon_core(
                             i     <= i + 1'b1;
                         end else if (ad_last) begin
                             state <= {~state_o[319], state_o[318:0]}; // invert MSB of state
-                            fsm   <= PT_LOAD;
+                            fsm   <= PT_CT_LOAD;
                         end else begin
                             state <= state_o;
                             fsm   <= AD_LOAD; // middle block
@@ -183,27 +185,30 @@ module ascon_core(
 
                 // 3. inverted state's MSB (done in the last block of permutation)
 
-                ////////////////////////
-                // c. plaintext phase //
-                ////////////////////////
+                ///////////////////////////////////
+                // c. plaintext/ciphertext phase //
+                ///////////////////////////////////
 
-                // 1. add plaintext
-                PT_LOAD: begin
+                // 1. add plaintext (encrypt) or ciphertext (decrypt)
+                PT_CT_LOAD: begin
                     if (load) begin
-                        state[127:0] <= rate_xored;
-                        if (last) begin // last block: pad pt, wait for key
+                        if (decrypt_mode)
+                            state[127:0] <= last ? last_ct(data_in, rate_xored, data_length) : data_in;
+                        else
+                            state[127:0] <= rate_xored;
+                        if (last) begin // last block: pad, wait for key
                             fsm           <= F_KEY;
                         end
                         else begin      // middle block: 16 bytes
                             i        <= 4'd4; // reset round counter to 4 for 8 rounds
                             sub_step <= 3'd0;
-                            fsm      <= PT_PERMUTATE;
+                            fsm      <= PT_CT_PERMUTATE;
                         end           
                     end
                 end
 
                 // 2. permutate *8 (5 cycles per round)
-                PT_PERMUTATE: begin
+                PT_CT_PERMUTATE: begin
                     if (sub_step < 3'd4) begin
                         state    <= state_sbox;
                         sub_step <= sub_step + 3'd1;
@@ -214,7 +219,7 @@ module ascon_core(
                             i     <= i + 1'b1;
                         end else begin
                             state <= state_o;
-                            fsm   <= PT_LOAD;
+                            fsm   <= PT_CT_LOAD;
                         end
                     end
                 end
@@ -257,8 +262,8 @@ module ascon_core(
     end
 
     // Output assignments
-    assign ct = (last) ? truncate(rate_xored, data_length) : rate_xored;
-    assign ct_valid = (fsm == PT_LOAD) && load;
+    assign data_out       = (last) ? truncate(rate_xored, data_length) : rate_xored;
+    assign data_out_valid = (fsm == PT_CT_LOAD) && load;
     assign t = state[319:192];
     assign finish = (fsm == F_PERMUTATE) && (i == 4'd11) && (sub_step == 3'd4);
 
@@ -266,7 +271,7 @@ module ascon_core(
     assign ready_for_nonce = (fsm == I_NONCE);
     assign ready_for_key   = (fsm == I_KEY) || (fsm == F_KEY);
     assign ready_for_ad    = (fsm == AD_LOAD);
-    assign ready_for_pt    = (fsm == PT_LOAD);
+    assign ready_for_pt_ct = (fsm == PT_CT_LOAD);
 
     // Helper function: truncates data according to length (clears trailing bits)
     function [127:0] truncate;
@@ -293,6 +298,19 @@ module ascon_core(
                     pad[8*j +: 8] = 8'h01;
                 else
                     pad[8*j +: 8] = 8'h00;
+            end
+        end
+    endfunction
+
+    // Helper function: for last decrypt block, stitch CT bytes (< length) with padded rate_xored (>= length)
+    function [127:0] last_ct;
+        input [127:0] ct;
+        input [127:0] padded_rate;
+        input [3:0]   length; // 0 to 15 bytes
+        integer j;
+        begin
+            for (j = 0; j < 16; j = j + 1) begin
+                last_ct[8*j +: 8] = (j[3:0] < length) ? ct[8*j +: 8] : padded_rate[8*j +: 8];
             end
         end
     endfunction
